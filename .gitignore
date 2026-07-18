@@ -1,0 +1,12 @@
+# User-uploaded test files — not source code
+uploads/
+
+# Editor / OS noise
+.vscode/
+Thumbs.db
+desktop.ini
+*.log
+
+# Local admin utilities (password hash helpers) — keep out of the shared repo
+reset_admin_hash.php
+_check_hash.php
