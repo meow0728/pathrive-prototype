@@ -7,7 +7,8 @@
  * (created by Person 1's auth seeding) — ids resolved below.
  *
  * Covers: 2 trainings, 10 participants, 3 attendance days, 1 evaluation form
- * with sample questions, 3 evaluation responses, 2 document rows (metadata only).
+ * with sample questions, 3 evaluation responses, 2 document rows (metadata only),
+ * 3 impact assessments (Draft/Submitted/Reviewed), and sample notifications.
  */
 
 namespace Database\Seeders;
@@ -156,5 +157,61 @@ class SampleDataSeeder extends Seeder
                 'created_at'    => now(), 'updated_at' => now(),
             ],
         ]);
+
+        // ── Impact assessments: one per status ─────────────────────
+        $evaluator = DB::table('users')->where('role', 'evaluator')->value('id') ?? $ec;
+
+        DB::table('impact_assessments')->insert([
+            [
+                'evaluator_id' => $evaluator,
+                'training_id'  => $welding,
+                'title'        => 'SMAW NC II Post-Training Impact Assessment',
+                'description'  => 'Draft notes: 12 of 18 completers report using welding skills for income.',
+                'status'       => 'Draft',
+                'submitted_at' => null,
+                'created_at'   => now(), 'updated_at' => now(),
+            ],
+            [
+                'evaluator_id' => $evaluator,
+                'training_id'  => $welding,
+                'title'        => 'SMAW Employment Outcomes Report',
+                'description'  => 'Survey of completers 30 days after training: 4 employed, 6 income-generating.',
+                'status'       => 'Submitted',
+                'submitted_at' => now()->subDays(5),
+                'created_at'   => now(), 'updated_at' => now(),
+            ],
+            [
+                'evaluator_id' => $evaluator,
+                'training_id'  => $welding,
+                'title'        => 'Initial Skills Retention Assessment',
+                'description'  => 'On-site observation two weeks post-training.',
+                'status'       => 'Reviewed',
+                'submitted_at' => now()->subDays(15),
+                'ec_notes'     => 'Well documented. Include cost-benefit notes next cycle.',
+                'reviewed_at'  => now()->subDays(12),
+                'created_at'   => now(), 'updated_at' => now(),
+            ],
+        ]);
+
+        // ── Notifications: one per spec event type ─────────────────
+        $notifications = [
+            [$pl, $basketry, 'You have been assigned as Project Leader for: Basic Basketry and Handicraft Making'],
+            [1,   $basketry, 'You have been enrolled in training: Basic Basketry and Handicraft Making'],
+            [1,   $welding,  'An evaluation form is available for training: SMAW NC II Preparation'],
+            [$ec, $welding,  'New impact assessment submitted: SMAW Employment Outcomes Report'],
+            [$ec, $basketry, 'New document uploaded for training: Basic Basketry and Handicraft Making'],
+            [$pl, $welding,  "Training 'SMAW NC II Preparation' is now Completed"],
+        ];
+
+        foreach ($notifications as $i => [$userId, $trainingId, $message]) {
+            DB::table('notifications')->insert([
+                'user_id'     => $userId,
+                'training_id' => $trainingId,
+                'message'     => $message,
+                'is_read'     => $i < 2, // first two already read, rest unread (tests the badge)
+                'created_at'  => now()->subDays(6 - $i),
+                'updated_at'  => now()->subDays(6 - $i),
+            ]);
+        }
     }
 }
