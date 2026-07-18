@@ -3,6 +3,7 @@ uploads/
 
 # Editor / OS noise
 .vscode/
+.claude/
 Thumbs.db
 desktop.ini
 *.log
